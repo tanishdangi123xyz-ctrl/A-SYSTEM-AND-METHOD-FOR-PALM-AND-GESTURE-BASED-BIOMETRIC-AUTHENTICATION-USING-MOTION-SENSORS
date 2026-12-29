@@ -1,0 +1,565 @@
+{
+  "seed": 42,
+  "total_subjects": 60,
+  "split_48_12": {
+    "description": "Open-Set 48/12: 48 training subjects, 12 unseen testing subjects",
+    "train_subjects": [
+      "subject001",
+      "subject003",
+      "subject004",
+      "subject005",
+      "subject006",
+      "subject010",
+      "subject011",
+      "subject012",
+      "subject013",
+      "subject014",
+      "subject017",
+      "subject019",
+      "subject020",
+      "subject021",
+      "subject022",
+      "subject023",
+      "subject024",
+      "subject025",
+      "subject026",
+      "subject027",
+      "subject028",
+      "subject029",
+      "subject030",
+      "subject031",
+      "subject032",
+      "subject033",
+      "subject034",
+      "subject035",
+      "subject036",
+      "subject037",
+      "subject038",
+      "subject039",
+      "subject040",
+      "subject042",
+      "subject043",
+      "subject045",
+      "subject046",
+      "subject047",
+      "subject049",
+      "subject050",
+      "subject051",
+      "subject053",
+      "subject054",
+      "subject055",
+      "subject056",
+      "subject058",
+      "subject059",
+      "subject060"
+    ],
+    "test_subjects": [
+      "subject002",
+      "subject007",
+      "subject008",
+      "subject009",
+      "subject015",
+      "subject016",
+      "subject018",
+      "subject041",
+      "subject044",
+      "subject048",
+      "subject052",
+      "subject057"
+    ]
+  },
+  "split_55_5": {
+    "description": "Open-Set 55/5: 55 training subjects, 5 unseen testing subjects",
+    "train_subjects": [
+      "subject001",
+      "subject003",
+      "subject004",
+      "subject005",
+      "subject006",
+      "subject007",
+      "subject009",
+      "subject010",
+      "subject011",
+      "subject012",
+      "subject013",
+      "subject014",
+      "subject015",
+      "subject016",
+      "subject017",
+      "subject019",
+      "subject020",
+      "subject021",
+      "subject022",
+      "subject023",
+      "subject024",
+      "subject025",
+      "subject026",
+      "subject027",
+      "subject028",
+      "subject029",
+      "subject030",
+      "subject031",
+      "subject032",
+      "subject033",
+      "subject034",
+      "subject035",
+      "subject036",
+      "subject037",
+      "subject038",
+      "subject039",
+      "subject040",
+      "subject042",
+      "subject043",
+      "subject044",
+      "subject045",
+      "subject046",
+      "subject047",
+      "subject049",
+      "subject050",
+      "subject051",
+      "subject052",
+      "subject053",
+      "subject054",
+      "subject055",
+      "subject056",
+      "subject057",
+      "subject058",
+      "subject059",
+      "subject060"
+    ],
+    "test_subjects": [
+      "subject002",
+      "subject008",
+      "subject018",
+      "subject041",
+      "subject048"
+    ]
+  },
+  "split_closed_set_60": {
+    "description": "Closed-Set: All 60 subjects, 4 train images and 1 held-out test image per subject",
+    "train": {
+      "subject001": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_004.png"
+      ],
+      "subject002": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject003": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject004": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject005": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject006": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject007": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject008": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject009": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject010": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject011": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_004.png"
+      ],
+      "subject012": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject013": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject014": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject015": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject016": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject017": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject018": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject019": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject020": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject021": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject022": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject023": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject024": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject025": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject026": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject027": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject028": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject029": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject030": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_004.png"
+      ],
+      "subject031": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject032": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject033": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject034": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject035": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_004.png"
+      ],
+      "subject036": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_004.png"
+      ],
+      "subject037": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_004.png"
+      ],
+      "subject038": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject039": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject040": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject041": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject042": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject043": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject044": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_004.png"
+      ],
+      "subject045": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject046": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject047": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject048": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject049": [
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject050": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject051": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject052": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject053": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_004.png"
+      ],
+      "subject054": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject055": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject056": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject057": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ],
+      "subject058": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject059": [
+        "sample_000.png",
+        "sample_002.png",
+        "sample_003.png",
+        "sample_004.png"
+      ],
+      "subject060": [
+        "sample_000.png",
+        "sample_001.png",
+        "sample_002.png",
+        "sample_003.png"
+      ]
+    },
+    "test": {
+      "subject001": "sample_003.png",
+      "subject002": "sample_004.png",
+      "subject003": "sample_000.png",
+      "subject004": "sample_000.png",
+      "subject005": "sample_004.png",
+      "subject006": "sample_000.png",
+      "subject007": "sample_004.png",
+      "subject008": "sample_001.png",
+      "subject009": "sample_001.png",
+      "subject010": "sample_004.png",
+      "subject011": "sample_003.png",
+      "subject012": "sample_001.png",
+      "subject013": "sample_004.png",
+      "subject014": "sample_001.png",
+      "subject015": "sample_004.png",
+      "subject016": "sample_001.png",
+      "subject017": "sample_002.png",
+      "subject018": "sample_002.png",
+      "subject019": "sample_004.png",
+      "subject020": "sample_000.png",
+      "subject021": "sample_001.png",
+      "subject022": "sample_000.png",
+      "subject023": "sample_002.png",
+      "subject024": "sample_004.png",
+      "subject025": "sample_000.png",
+      "subject026": "sample_000.png",
+      "subject027": "sample_002.png",
+      "subject028": "sample_004.png",
+      "subject029": "sample_000.png",
+      "subject030": "sample_003.png",
+      "subject031": "sample_002.png",
+      "subject032": "sample_000.png",
+      "subject033": "sample_004.png",
+      "subject034": "sample_002.png",
+      "subject035": "sample_003.png",
+      "subject036": "sample_003.png",
+      "subject037": "sample_003.png",
+      "subject038": "sample_004.png",
+      "subject039": "sample_004.png",
+      "subject040": "sample_001.png",
+      "subject041": "sample_004.png",
+      "subject042": "sample_001.png",
+      "subject043": "sample_001.png",
+      "subject044": "sample_003.png",
+      "subject045": "sample_002.png",
+      "subject046": "sample_004.png",
+      "subject047": "sample_004.png",
+      "subject048": "sample_000.png",
+      "subject049": "sample_000.png",
+      "subject050": "sample_002.png",
+      "subject051": "sample_002.png",
+      "subject052": "sample_004.png",
+      "subject053": "sample_003.png",
+      "subject054": "sample_004.png",
+      "subject055": "sample_004.png",
+      "subject056": "sample_001.png",
+      "subject057": "sample_004.png",
+      "subject058": "sample_002.png",
+      "subject059": "sample_001.png",
+      "subject060": "sample_004.png"
+    }
+  }
+}

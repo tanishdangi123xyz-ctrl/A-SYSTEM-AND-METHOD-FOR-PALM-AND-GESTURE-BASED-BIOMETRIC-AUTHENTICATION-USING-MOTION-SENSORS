@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palm and Gesture Based Biometric Authentication</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#14181f; --muted:#667085; --line:#e3e7ec; --chip:#edf0f4;
+  --accent:#0e7490; --accent-ink:#ffffff; --accent-soft:#e0f2f6;
+  --ok:#157f3b; --ok-bg:#e6f5ec; --bad:#b42318; --bad-bg:#fdeceb; --warn:#a15c07; --warn-bg:#fff3dc;
+  --cam:#0b0e12; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1217; --card:#161b22; --ink:#e8ecf1; --muted:#97a2b1; --line:#252c36; --chip:#202732;
+    --accent:#2bbbd3; --accent-ink:#04222a; --accent-soft:#12303a;
+    --ok:#4ade80; --ok-bg:#112a1b; --bad:#f87171; --bad-bg:#2c1516; --warn:#fbbf24; --warn-bg:#2b2210;
+    --cam:#05070a; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1020px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink)}
+h1{font-size:18px;margin:0;line-height:1.15}
+.sub{color:var(--muted);font-size:12.5px}
+.seg{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.notice{margin:14px 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.notice b{color:var(--accent)}
+.level{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.level .lbl{color:var(--muted);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat2{color:var(--muted);font-size:12.5px;margin:-4px 0 12px;line-height:1.5}
+.stat2 b{color:var(--ink);font-weight:600}
+.notice.warnbox{background:var(--warn-bg);color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.num{width:22px;height:22px;border-radius:50%;background:var(--chip);color:var(--muted);display:grid;place-items:center;font-size:12px;font-weight:700}
+.num.done{background:var(--ok);color:#fff}
+.num.active{background:var(--accent);color:var(--accent-ink)}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:0 0 4px}
+select,input[type=text]{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+button.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+button.btn:hover:not(:disabled){background:var(--chip)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.btn.primary:hover:not(:disabled){filter:brightness(1.08);background:var(--accent)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.scans{display:flex;gap:10px;margin:12px 0 10px}
+.scan{flex:1;min-width:0}
+.scan img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--cam);image-rendering:auto}
+.scan .cap{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{position:relative;height:12px;border-radius:7px;background:var(--chip);margin:20px 0 4px}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--bad);transition:width .35s}
+.meter .fill.ok{background:var(--ok)}
+.meter .tick{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.meter .tick span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+.score{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.score .big{font-size:26px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.mute{background:var(--chip);color:var(--muted)}
+.hint{color:var(--muted);font-size:12.5px}
+.cam{position:relative;border-radius:11px;overflow:hidden;background:var(--cam);aspect-ratio:4/3}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.live{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;display:none;align-items:center;gap:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.cam.on .live{display:inline-flex}
+.dots{display:flex;gap:10px;justify-content:center;margin:12px 0 6px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);display:block;transition:all .15s}
+.dots i.f{background:var(--accent);border-color:var(--accent)}
+.status{text-align:center;font-weight:600;min-height:20px}
+.prog{height:4px;border-radius:3px;background:var(--chip);margin:6px auto 12px;max-width:260px;overflow:hidden}
+.prog div{height:100%;width:0;background:var(--ok);transition:width .1s}
+.err{color:var(--bad);font-size:12.5px;margin-top:8px;min-height:0}
+.verdict{border-radius:12px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.verdict.idle{background:var(--chip);color:var(--muted)}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)} .verdict.bad{background:var(--bad-bg);color:var(--bad)} .verdict.warn{background:var(--warn-bg);color:var(--warn)}
+.verdict .t{font-size:22px;font-weight:800;letter-spacing:.01em}
+.factors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:760px){.factors{grid-template-columns:minmax(0,1fr)}}
+.factor{border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.factor .k{font-weight:700}.factor .d{color:var(--muted);font-size:12.5px}
+details{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font-weight:700}
+details ol{margin:10px 0 2px;padding-left:20px} details li{margin:6px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)} th{color:var(--muted);font-weight:600;font-size:12px}
+.hide{display:none!important}
+.who{margin-bottom:12px;font-size:15px}
+.spin{display:inline-block;width:20px;height:20px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:rot .8s linear infinite;vertical-align:-4px;margin-right:10px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.scans.scanning .scan{position:relative;overflow:hidden;border-radius:10px}
+.scans.scanning .scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:sweep 1.1s ease-in-out infinite}
+@keyframes sweep{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+.verdict.checking{background:var(--accent-soft);color:var(--accent)}
+.verdict.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.96);opacity:.3}100%{transform:none;opacity:1}}
+.verdict .t{display:flex;align-items:center}
+.empty{margin-top:12px;padding:26px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center;font-size:13px}
+.toast{position:fixed;right:16px;top:16px;max-width:340px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(-8px);transition:all .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:none}
+.lockbar{margin-top:10px;padding:8px 12px;border-radius:9px;background:var(--warn-bg);color:var(--warn);display:flex;justify-content:space-between;align-items:center;gap:8px}
+code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0-.5V6a1.5 1.5 0 0 1 3 0v6m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.5L4 14a1.5 1.5 0 0 1 2.4-1.8L8 14"/></svg>
+      </div>
+      <div><h1>Palm and Gesture Based Biometric Authentication</h1></div>
+    </div>
+    <div class="seg" id="tabs"><button data-m="pay" class="on">Withdraw</button><button data-m="enroll">Enroll</button></div>
+  </header>
+
+
+
+
+  <div class="grid">
+    <!-- 1: palm -->
+    <section class="card" id="cardPalm">
+      <h2><span class="num" id="n1">1</span><span id="palmTitle">Palm vein</span></h2>
+
+      <div id="verifyPane">
+        <div class="who"><span class="hint">Account</span> <b>Test1</b></div>
+        <div id="payRow" class="hide" style="margin-bottom:12px">
+          <div class="who" style="margin-bottom:8px"><span class="hint">Available balance</span> <b id="bal">-</b></div>
+          <label for="amount">Amount to withdraw (&#8377;)</label><input type="text" id="amount" inputmode="decimal" autocomplete="off" placeholder="e.g. 1500.00">
+          <div class="hint" id="amtHint" style="margin-top:4px">The amount is locked in when you press Withdraw. Your palm and PIN authorise exactly this amount.</div>
+        </div>
+        <div class="btns"><button class="btn primary" id="btnStart">Start authentication</button><span class="hint" id="palmHint"></span></div>
+        <div id="palmEmpty" class="empty">Your palm scan will appear here.</div>
+        <div id="lockbar" class="lockbar hide"><span id="lockTxt"></span></div>
+        <div id="palmResult" class="hide">
+          <div class="scans" id="scans"></div>
+        </div>
+      </div>
+
+      <div id="enrollPane" class="hide">
+        <div class="who"><span class="hint">Account</span> <b>Test1</b></div>
+        <div class="btns"><button class="btn primary" id="btnPrep">Enroll palm</button></div>
+        <div id="eResult" class="hide">
+          <div class="scans" id="eScans"></div>
+          <div class="hint" id="eConsist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2: PIN -->
+    <section class="card" id="cardPin">
+      <h2><span class="num" id="n2">2</span><span id="pinTitle">Gesture PIN</span></h2>
+      <div class="cam" id="cam"><img id="camImg" alt="camera preview"><span class="live"><i></i>LIVE camera</span></div>
+      <div class="dots" id="dots"></div>
+      <div class="status" id="pinStatus">&nbsp;</div>
+      <div class="prog"><div id="prog"></div></div>
+      <div class="btns" style="justify-content:center"><button class="btn primary" id="btnPin">Enter PIN with your hand</button><button class="btn hide" id="btnCancel">Cancel</button></div>
+      <div class="err" id="pinErr"></div>
+    </section>
+
+    <!-- 3: decision -->
+    <section class="card full" id="cardDec">
+      <h2><span class="num" id="n3">3</span><span>Decision</span></h2>
+      <div class="verdict idle" id="verdict"><span class="t" id="vTxt">Waiting</span><span id="vSub"></span></div>
+      <div class="factors" id="factors"></div>
+    </section>
+  </div>
+
+  <details id="how"><summary>How this decision is made</summary>
+    <ol id="howList"></ol>
+  </details>
+  <details id="txnBox" class="hide"><summary>Recent withdrawals</summary>
+    <table><thead><tr><th>Time</th><th>Account</th><th>Amount (₹)</th><th>Outcome</th></tr></thead><tbody id="txns"></tbody></table>
+  </details>
+  <details><summary>Recent events (audit log)</summary>
+    <table><thead><tr><th>Time</th><th>Account</th><th>Outcome</th><th>Palm</th><th>PIN</th></tr></thead><tbody id="events"></tbody></table>
+  </details>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let phase = 'idle', pinSince = 0, cancelSent = false, shownBal = '30000';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let S = null, mode = 'pay', busy = false, camSet = false, lastPalmId = null, lastEnrollId = null;
+
+async function api(path, body) {
+  const r = await fetch(path, {method: body === undefined ? 'GET' : 'POST',
+    headers: {'Content-Type': 'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 4200); }
+async function act(path, body) { try { await api(path, body); } catch (e) { toast(e.message); } await refresh(); }
+
+async function refresh() {
+  if (busy) return; busy = true;
+  try { S = await api('/api/state'); render(); } catch (e) { /* server stopped */ } finally { busy = false; }
+}
+
+function setOptions(sel, items, keep) {
+  const sig = JSON.stringify(items);
+  if (sel._sig === sig) return;
+  const cur = keep ? sel.value : null;
+  sel.innerHTML = items.map(o => `<option value="${esc(o.v)}">${esc(o.t)}</option>`).join('');
+  sel._sig = sig;
+  if (cur && items.some(o => o.v === cur)) sel.value = cur;
+}
+const fmt = x => Number(x).toFixed(4);
+const pct = x => (x * 100).toFixed(x < 0.0095 ? 2 : 1) + '%';
+
+function render() {
+  const cfg = S.config, pin = S.pin, pay = mode === 'pay', verify = mode !== 'enroll';
+  if (!camSet) { $('#camImg').src = '/stream.mjpg'; camSet = true; }
+
+  // tabs + panes
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  $('#verifyPane').classList.toggle('hide', !verify);
+  $('#enrollPane').classList.toggle('hide', verify);
+  $('#cardDec').classList.toggle('hide', !verify);
+  $('#payRow').classList.toggle('hide', !pay);
+  $('#btnStart').textContent = pay ? 'Withdraw' : 'Start authentication';
+  $('#palmTitle').textContent = verify ? 'Palm vein' : 'Enroll: palm';
+  $('#pinTitle').textContent = verify ? 'Gesture PIN (your camera)' : 'Enroll: gesture PIN (your camera)';
+
+
+  // the demo has one fixed account
+  const users = S.users, me = users.find(u => u.name === S.demo.name);
+
+  // ---------- step 1 (verify)
+  const palm = S.palm, dec = S.decision;
+  const locked = me && me.locked_for > 0;
+  const running = ['palm', 'pin', 'checking'].includes(phase);
+  if (!running) shownBal = S.balance;   // hold the balance steady until the verdict is shown
+  // PIN finished -> show the loading animation, then the verdict
+  if (verify && phase === 'pin' && !pin.active && Date.now() - pinSince > 1500) {
+    if (dec) { phase = 'checking'; setTimeout(() => { phase = 'result'; render(); }, 2200); }
+    else phase = 'idle';
+  }
+  if (verify && phase === 'pin' && pin.active && Date.now() - pinSince > 60000 && !cancelSent) { cancelSent = true; api('/api/pin/cancel', {}).catch(() => {}); }
+  document.querySelectorAll('#verifyPane select, #amount').forEach(x => x.disabled = running);
+  const amtRaw = $('#amount').value.replace(/,/g, '').trim(), amtNum = Number(amtRaw);
+  const over = pay && amtRaw !== '' && isFinite(amtNum) && amtNum > Number(shownBal);
+  $('#bal').textContent = '\u20b9' + Number(shownBal).toLocaleString('en-IN', {minimumFractionDigits: 2});
+  $('#amtHint').textContent = over ? 'That is more than the available balance.' : 'The amount is locked in when you press Withdraw. Your palm and PIN authorise exactly this amount.';
+  $('#amtHint').style.color = over ? 'var(--bad)' : '';
+  $('#btnStart').disabled = !me || locked || running || pin.active || (pay && (!amtRaw || over));
+  $('#palmHint').textContent = !users.length ? 'Test1 is not enrolled yet - use the Enroll tab.' : '';
+  $('#lockbar').classList.toggle('hide', !locked);
+  if (locked) $('#lockTxt').textContent = `Account locked for ${Math.floor(me.locked_for/60)}:${String(me.locked_for%60).padStart(2,'0')} after too many failed attempts`;
+  const showScan = !!palm && phase !== 'idle';
+  $('#palmResult').classList.toggle('hide', !showScan);
+  $('#palmEmpty').classList.toggle('hide', showScan);
+  $('#palmEmpty').innerHTML = phase === 'palm' ? '<span class="spin"></span>Scanning palm...' : 'Your palm scan will appear here.';
+  $('#scans').classList.toggle('scanning', phase === 'palm');
+  if (palm) {
+    if (lastPalmId !== palm.id) {
+      lastPalmId = palm.id;
+      $('#scans').innerHTML = palm.files.map((f, i) => `<div class="scan"><img src="/probe/${i}.png?${palm.id}" alt="palm scan ${i+1}"><div class="cap">scan ${i+1}</div></div>`).join('');
+    }
+  } else lastPalmId = null;
+
+  // ---------- step 1 (enroll)
+  const en = S.enroll;
+  $('#btnPrep').disabled = pin.active || en.stage === 'need_confirm' || ePhase;
+  $('#eScans').classList.toggle('scanning', ePhase);
+  $('#eResult').classList.toggle('hide', !(en.files));
+  if (en.files) {
+    if (lastEnrollId !== en.id) {
+      lastEnrollId = en.id;
+      $('#eScans').innerHTML = en.files.map((f, i) => `<div class="scan"><img src="/enroll/${i}.png?${en.id}" alt="sample ${i+1}"><div class="cap">Test1 sample ${i+1}</div></div>`).join('');
+    }
+    $('#eConsist').innerHTML = ePhase ? '<span class="spin"></span>Scanning palm...' : '<span class="chip ok">Palm enrolled</span>';
+  } else lastEnrollId = null;
+
+  // ---------- step 2 (PIN)
+  $('#cam').classList.toggle('on', pin.active && pin.backend === 'embedded');
+  $('#dots').innerHTML = Array.from({length: cfg.pin_length}, (_, i) => `<i class="${i < pin.count ? 'f' : ''}"></i>`).join('');
+  $('#pinStatus').textContent = pin.active ? (pin.message || pin.status || ' ') : ' ';
+  $('#prog').style.width = (pin.progress * 100) + '%';
+  $('#pinErr').textContent = pin.note || '';
+  let purpose = null, label = 'Enter PIN with your hand', can = false;
+  if (verify) { purpose = 'verify'; can = !!palm && !dec && !locked; if (!palm) label = 'Send the palm scan first'; }
+  else if (en.stage === 'ready') { purpose = 'enroll1'; label = 'Choose PIN (1 of 2)'; can = true; }
+  else if (en.stage === 'need_confirm') { purpose = 'enroll2'; label = 'Confirm PIN (2 of 2)'; can = true; }
+  else { label = en.stage === 'done' ? 'Enrolled' : 'Enroll the palm first'; }
+  $('#btnPin').textContent = label; $('#btnPin').dataset.purpose = purpose || '';
+  $('#btnPin').disabled = !can || pin.active || ePhase;
+  $('#btnPin').classList.toggle('hide', verify);
+  $('#btnCancel').classList.toggle('hide', verify || !pin.active);
+
+  // ---------- step 3
+  const v = $('#verdict'), f = $('#factors');
+  f.innerHTML = '';
+  if (verify) {
+    const set = (cls, html, sub) => {
+      const key = cls + html;
+      if (v._k !== key) { v._k = key; v.className = 'verdict ' + cls + (cls === 'ok' || cls === 'bad' ? ' pop' : ''); }
+      $('#vTxt').innerHTML = html; $('#vSub').textContent = sub || '';
+    };
+    if (phase === 'checking') set('checking', '<span class="spin"></span>Verifying...', 'checking palm and PIN');
+    else if (phase === 'result' && dec) {
+      const amt = dec.amount ? '\u20b9' + Number(dec.amount).toLocaleString('en-IN', {minimumFractionDigits: 2}) : '';
+      if (pay && dec.amount) {
+        if (dec.granted) set('ok', 'WITHDRAWAL APPROVED', amt + ' withdrawn by ' + esc(dec.user));
+        else set('bad', 'WITHDRAWAL DECLINED', dec.locked ? `Account locked for ${Math.round(dec.lock_seconds/60)} min` : amt + ' was not withdrawn');
+      }
+      else if (dec.granted) set('ok', 'APPROVED', 'Welcome, ' + esc(dec.user));
+      else set('bad', 'REJECTED', dec.locked ? `Account locked for ${Math.round(dec.lock_seconds/60)} min` : 'Access denied');
+    }
+    else if (phase === 'palm') set('idle', '<span class="spin"></span>Scanning palm...', '');
+    else if (phase === 'pin') set('idle', '<span class="spin"></span>Reading your PIN...', '');
+    else set('idle', 'Waiting', pay ? 'Enter an amount and press Withdraw' : 'Press Start authentication');
+  } else {
+    $('#cardDec').classList.remove('hide'); v._k = null;
+    v.className = 'verdict ' + (en.stage === 'done' ? 'ok' : 'idle');
+    $('#vTxt').textContent = en.stage === 'done' ? 'ENROLLED' : 'Enrollment';
+    $('#vSub').textContent = en.message || 'Enroll the palm, then choose a PIN twice.';
+  }
+
+
+  // ---------- explanation + log
+  const cc = cfg.calibration_config || {};
+  $('#txnBox').classList.toggle('hide', !S.txns.length);
+  $('#txns').innerHTML = S.txns.map(t => `<tr><td>${esc(t.time)}</td><td>${esc(t.user)}</td><td>${esc(Number(t.amount).toLocaleString('en-IN', {minimumFractionDigits: 2}))}</td><td>${esc(t.outcome)}</td></tr>`).join('');
+  $('#howList').innerHTML = [
+    `<b>Palm sample (simulated sensor).</b> The backend picks ${cfg.probe_images} stored 224x224 palm-vein images and sends them in, as a sensor would. Nothing else is simulated.`,
+    `<b>Embedding.</b> A ResNet18 trained with a supervised-contrastive loss (<code>${esc(cfg.weights)}</code>) turns each image into a 32-number vector; the ${cfg.probe_images} vectors are averaged.`,
+    `<b>Palm score.</b> Cosine similarity between that vector and the template made at enrollment (average of ${cfg.enroll_images} enrollment images). It must reach the threshold for the chosen security level. Thresholds come from 5-fold cross-validation on people the model never saw (<code>${esc(cfg.calibration)}</code>).`,
+    `<b>Gesture PIN.</b> Your camera frames go through MediaPipe hand landmarks; a rule-based classifier reads American-Sign-Language digits, a closed fist separates digits. ${cfg.pin_length} digits are collected; the page only ever sees how many.`,
+    `<b>PIN check.</b> The PIN is hashed (salted scrypt) and compared in constant time with the stored hash. The PIN itself is never stored.`,
+    `<b>Decision.</b> Access is granted only if the palm AND the PIN pass. The PIN is always requested. ${cfg.max_failed} failures lock the account for ${Math.round(cfg.lockout_sec/60)} minutes. Every attempt is written to the audit log.`
+  ].map(x => `<li>${x}</li>`).join('');
+  $('#events').innerHTML = S.events.length ? S.events.map(e => `<tr><td>${esc(e.time)}</td><td>${esc(e.user)}</td><td>${esc(e.outcome)}</td><td>${e.palm_ok === '' ? '-' : (e.palm_ok === '1' ? 'ok' : 'fail')}</td><td>${e.pin_ok === '' ? '-' : (e.pin_ok === '1' ? 'ok' : 'fail')}</td></tr>`).join('') : '<tr><td colspan="5" class="hint">No events yet.</td></tr>';
+
+  // step badges
+  const n = (id, state) => { $(id).className = 'num ' + state; };
+  n('#n1', verify ? (palm && phase !== 'palm' ? 'done' : 'active') : (en.files ? 'done' : 'active'));
+  n('#n2', pin.active ? 'active' : (verify ? (phase === 'result' && dec ? 'done' : '') : (en.stage === 'done' ? 'done' : (en.stage === 'need_confirm' ? 'active' : ''))));
+  n('#n3', phase === 'result' && dec ? 'done' : '');
+}
+
+// ---------- events
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || (S && S.pin.active) || ['palm', 'pin', 'checking'].includes(phase) || b.dataset.m === mode) return; mode = b.dataset.m; if (phase === 'result') phase = 'idle'; v_k_reset(); if (S) render(); });
+function v_k_reset() { const v = $('#verdict'); if (v) v._k = null; }
+async function startAuth() {
+  if (phase === 'palm' || phase === 'pin' || phase === 'checking') return;
+  try {
+    phase = 'palm'; render();
+    if (S.palm || S.decision) await api('/api/new-attempt', {});
+    const t0 = Date.now();
+    await api('/api/palm', mode === 'pay' ? {amount: $('#amount').value} : {});
+    await sleep(Math.max(0, 1400 - (Date.now() - t0)));
+    busy = false; await refresh();
+    await sleep(900);
+    phase = 'pin'; pinSince = Date.now(); cancelSent = false;
+    await api('/api/pin/start', {purpose: 'verify'});
+  } catch (e) { toast(e.message); phase = 'idle'; }
+  busy = false; await refresh();
+}
+$('#btnStart').addEventListener('click', startAuth);
+$('#amount').addEventListener('input', () => { if (S) render(); });
+$('#btnPin').addEventListener('click', () => act('/api/pin/start', {purpose: $('#btnPin').dataset.purpose}));
+$('#btnCancel').addEventListener('click', () => act('/api/pin/cancel', {}));
+// the palm enrollment is a demo step (animation); only the PIN is entered for real
+let ePhase = false;
+$('#btnPrep').addEventListener('click', async () => {
+  ePhase = true;
+  try { await api('/api/enroll/prepare', {}); await refresh(); await sleep(1800); } catch (e) { toast(e.message); }
+  ePhase = false; busy = false; await refresh();
+});
+
+refresh(); setInterval(refresh, 450);
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+{
+  "created": "2026-10-06T15:35:37",
+  "config": {
+    "seed": 7,
+    "k": 5,
+    "epochs": 15,
+    "batches_per_epoch": 30,
+    "P": 12,
+    "K": 4,
+    "lr": 0.0001,
+    "temperature": 0.1,
+    "rotation": 30.0,
+    "dropout": 0.3,
+    "embed_dim": 32,
+    "unfreeze": "layer4"
+  },
+  "n_genuine_pairs": 600,
+  "n_impostor_pairs": 8250,
+  "eer_per_fold": [
+    0.024924242424242425,
+    0.05583333333333333,
+    0.07507575757575757,
+    0.10810606060606061,
+    0.060075757575757574
+  ],
+  "eer_mean": 0.06480303030303029,
+  "pooled_eer": 0.06275757575757576,
+  "pooled_eer_threshold": 0.681,
+  "thresholds": {
+    "0.01": {
+      "target_far": 0.01,
+      "false_accepts": 112,
+      "impostor_pairs": 8250,
+      "oos_far": 0.013575757575757576,
+      "oos_far_upper95": 0.01583656958219068,
+      "false_rejects": 115,
+      "genuine_pairs": 600,
+      "oos_frr": 0.19166666666666668,
+      "frr_per_fold": [
+        0.11666666666666667,
+        0.20833333333333334,
+        0.09166666666666666,
+        0.325,
+        0.21666666666666667
+      ],
+      "threshold": 0.8294619011436266
+    },
+    "0.001": {
+      "target_far": 0.001,
+      "false_accepts": 47,
+      "impostor_pairs": 8250,
+      "oos_far": 0.005696969696969697,
+      "oos_far_upper95": 0.007231353893502361,
+      "false_rejects": 278,
+      "genuine_pairs": 600,
+      "oos_frr": 0.4633333333333333,
+      "frr_per_fold": [
+        0.48333333333333334,
+        0.39166666666666666,
+        0.2,
+        0.6583333333333333,
+        0.5833333333333334
+      ],
+      "threshold": 0.9340647125902365
+    },
+    "0": {
+      "target_far": 0.0,
+      "false_accepts": 28,
+      "impostor_pairs": 8250,
+      "oos_far": 0.003393939393939394,
+      "oos_far_upper95": 0.004622291591730925,
+      "false_rejects": 319,
+      "genuine_pairs": 600,
+      "oos_frr": 0.5316666666666666,
+      "frr_per_fold": [
+        0.5416666666666666,
+        0.4666666666666667,
+        0.30833333333333335,
+        0.7333333333333333,
+        0.6083333333333333
+      ],
+      "threshold": 0.9479589251856639
+    }
+  },
+  "how_to_read": "'threshold' is chosen from ALL pooled out-of-fold impostor scores (what you deploy). 'oos_far' / 'oos_frr' are the honest expectations: they come from the leave-one-fold-out run, where each fold's threshold never saw that fold. For target_far=0 the pooled threshold has zero false accepts on this data by construction; use oos_far, not that, as the estimate."
+}

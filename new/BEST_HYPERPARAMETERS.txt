@@ -1,0 +1,97 @@
+BEST HYPERPARAMETERS - palm vein verification (ResNet18 + SupCon)
+=================================================================
+Best configuration found by the 5-fold subject-disjoint CV sweep
+(new/cv_sweep/, final run in new/cv_results_final/).
+
+MODEL
+  Backbone ............ ResNet18 (ImageNet pretrained)
+  Frozen layers ....... conv1, bn1, layer1, layer2, layer3
+  Trainable ........... layer4 + embedding head  (--unfreeze layer4)
+  BatchNorm ........... kept in eval mode during training
+  Embedding size ...... 32, L2-normalised (cosine similarity)
+  Dropout ............. 0.3   <-- tuned (default was 0.5)
+
+TRAINING
+  Loss ................ Supervised Contrastive (SupCon)
+  Temperature ......... 0.1
+  Optimizer ........... Adam, lr 1e-4
+  Epochs .............. 15
+  Batches per epoch ... 30
+  Sampler ............. P-K, P=12 identities x K=4 images (batch 48)
+  Seed ................ 42
+  Device .............. mps (Apple GPU) if available, else cpu
+
+AUGMENTATION (training only)
+  Rotation ............ +/-30 degrees   <-- tuned (default was +/-180)
+  Affine scale ........ 0.9 - 1.0
+  Color jitter ........ brightness 0.3, contrast 0.3
+  Input ............... 224x224 grayscale -> 3 channels, ImageNet mean/std
+
+DATA SPLIT
+  60 subjects, each folder is its own person (left/right palms independent)
+  Open-set: 48 train / 12 test subjects (configs/splits.json "split_48_12")
+  Cross-validation: 5 folds, 48 train / 12 test, split seed 42
+
+HOW TO REPRODUCE
+  Train the deployed model:
+    python new/core/train.py --48-12-open-set
+  Calibrate thresholds (flags are required: cross_validate defaults are
+  still the old 0.5 / 180):
+    python new/core/cross_validate.py --rotation 30 --dropout 0.3 \
+        --out-dir new/cv_results_final
+  Thresholds are only valid for weights trained with this same recipe.
+
+RESULTS (5-fold CV, thresholds chosen out-of-sample)
+  Mean EER 5.56%  (per fold 1.65 - 9.16%)
+  Level      Threshold  Genuine accept   False-accept rate
+  Standard   0.8257     84.0%            1.29%   (1% target)
+  High       0.8995     68.0%            0.16%   (0.1% target)
+  Strict     0.9556     46.7%            0.06%   (no FA seen)
+  Same recipe, seed 7: EER 6.48%, accept 80.8 / 53.7 / 46.8%
+  (FAR 1.36 / 0.57 / 0.34%). Standard is stable across seeds; High and
+  Strict are not, so do not quote them as verified 0.1% / zero FAR.
+
+AUTHENTICATION (core/authenticate.py)
+  Enrollment: 3 images averaged into a template
+  Verification: 2 probe images averaged, cosine >= threshold
+  PIN: 6 digits, salted scrypt hash, constant-time compare
+  Lockout: 3 failed attempts -> 300 s
+  GUI security level: Standard
+
+
+=================================================================
+BEST CHOICE FOR ~ZERO FALSE ACCEPTANCE
+=================================================================
+Config: rotation +/-30 only, dropout back at 0.5 (NOT 0.3). Everything else
+is identical to the table above (layer4 unfrozen, embed 32, T=0.1, Adam 1e-4,
+15 epochs x 30 batches, P=12 K=4, seed 42).
+Source run: new/cv_sweep/rot30/ (5-fold CV, 8250 impostor / 600 genuine pairs)
+
+  mean EER 5.68%   (per fold 1.65 / 4.14 / 5.83 / 9.28 / 7.51 %)
+  pooled EER 5.86% at threshold 0.736
+
+Level               Threshold  Genuine accept  False accepts (oos)   FAR      95% upper
+  Standard (1%)     0.8775     80.0%           95 / 8250             1.15%    1.36%
+  High (0.1%)       0.9326     66.0%           17 / 8250             0.21%    0.31%
+  Zero seen         0.9497     59.3%           1 / 8250              0.012%   0.054%
+
+  Zero-level genuine reject per fold: 38.3 / 33.3 / 40.0 / 56.7 / 35.0 %
+  (so ~41% of genuine attempts are rejected at this setting)
+
+For comparison, the zero-seen level of the other runs:
+  rot30 + dropout 0.3 (final)   46.7% accept   5 / 8250 false accepts   thr 0.9556
+  rot30 + dropout 0.3, seed 7   46.8% accept  28 / 8250 false accepts
+  dropout 0.3 only              53.7% accept   1 / 8250 false accepts
+  unfreeze head only            52.3% accept   1 / 8250 false accepts
+
+CAVEATS
+  - One seed only. 1 false accept in 8250 is ~0.01%, but the same recipe family
+    moved from 5 to 28 false accepts when only the seed changed. Treat "zero" as
+    "about 0.01-0.05%", not a guarantee.
+  - Only 12 test people per fold; 60 people total. More subjects is the real fix.
+  - To use it: train.py currently defaults to dropout 0.3 / rotation 30. Train
+    with dropout 0.5, e.g. (Model(dropout_p=0.5)), then calibrate with
+        python new/core/cross_validate.py --rotation 30 --dropout 0.5 \
+            --out-dir new/cv_results_zero
+    and point the GUI at new/cv_results_zero/threshold.json (--calibration).
+    Thresholds only apply to weights trained with the same recipe.

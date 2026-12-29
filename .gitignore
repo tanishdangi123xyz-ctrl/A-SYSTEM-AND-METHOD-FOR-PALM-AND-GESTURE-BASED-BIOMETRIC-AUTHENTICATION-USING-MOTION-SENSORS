@@ -1,0 +1,36 @@
+# Data — keep locally, never push
+data/
+
+# Model weights
+checkpoints/
+
+# TensorBoard logs
+runs/
+
+# Training outputs
+outputs/
+
+# Enrolled palm templates, hashed PINs and audit log (biometric data: never commit)
+new/auth_store/
+
+# Experiment sweep outputs (large, regenerable)
+new/cv_sweep/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
